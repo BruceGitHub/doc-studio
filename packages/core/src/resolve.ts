@@ -69,7 +69,7 @@ function lookupDocId(
     path.posix.join(base, clean.replace(/^\/+/, '')),
   )
   const normalized = joined.replace(/^\.\//, '').replace(/\/+$/, '')
-  const extension = /\.(md|markdown)$/i.exec(normalized)
+  const extension = /\.(md|markdown|html?)$/i.exec(normalized)
 
   const candidates = new Set<string>()
   candidates.add(normalized)

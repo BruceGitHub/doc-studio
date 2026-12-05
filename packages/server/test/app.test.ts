@@ -84,6 +84,26 @@ describe('HTTP API', () => {
     expect(body.issues.map((issue) => issue.kind)).toContain('broken-link')
   })
 
+  it('serves HTML documents through their extensionless route', async () => {
+    const { handle } = await setup()
+    vault!.write(
+      'alpha/reports/status.html',
+      '<!doctype html><html><head><title>Status</title></head><body><h1>Status</h1></body></html>',
+    )
+    handle.vault.refresh()
+
+    const response = await handle.app.inject({
+      method: 'GET',
+      url: '/api/docs/alpha/reports/status',
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.json<{ doc: { format: string; id: string } }>().doc).toMatchObject({
+      format: 'html',
+      id: 'alpha/reports/status',
+    })
+  })
+
   it('returns 404 for unknown documents and projects', async () => {
     const { handle } = await setup()
 

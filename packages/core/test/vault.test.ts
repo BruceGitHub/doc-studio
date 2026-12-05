@@ -207,14 +207,14 @@ describe('Vault index with HTML documents', () => {
     })
 
     const index = Vault.open(vault.root, { persistCache: false })
-    const html = index.getDoc('alpha/reports/status.html')
+    const html = index.getDoc('alpha/reports/status')
 
     expect(html?.format).toBe('html')
     expect(html?.outgoing[0]?.to).toBe('alpha/README')
 
     const kinds = index
       .issues()
-      .filter((issue) => issue.docId === 'alpha/reports/status.html')
+      .filter((issue) => issue.docId === 'alpha/reports/status')
       .map((issue) => issue.kind)
     expect(kinds).not.toContain('missing-type')
     expect(kinds).not.toContain('missing-status')

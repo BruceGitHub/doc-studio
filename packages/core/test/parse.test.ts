@@ -126,7 +126,7 @@ describe('parseDoc HTML', () => {
     const parsed = parseDoc(file, 'alpha/reports/status.html', Math.round(stat.mtimeMs), stat.size)
 
     expect(parsed.format).toBe('html')
-    expect(parsed.id).toBe('alpha/reports/status.html')
+    expect(parsed.id).toBe('alpha/reports/status')
     expect(parsed.title).toBe('Status report')
     expect(parsed.type).toBe('report')
     expect(parsed.status).toBe('active')
@@ -158,7 +158,7 @@ describe('parseDoc HTML', () => {
     const parsed = parseDoc(file, 'alpha/specs/landing.htm', Math.round(stat.mtimeMs), stat.size)
 
     expect(parsed.format).toBe('html')
-    expect(parsed.id).toBe('alpha/specs/landing.htm')
+    expect(parsed.id).toBe('alpha/specs/landing')
     expect(parsed.title).toBe('Landing page')
     expect(parsed.type).toBe('spec')
   })

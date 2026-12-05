@@ -14,7 +14,7 @@ function safeDecode(value: string): string {
 }
 
 function stripExtension(value: string): string {
-  return value.replace(/\.(md|markdown)$/i, '')
+  return value.replace(/\.(md|markdown|html?)$/i, '')
 }
 
 function normalizePosix(value: string): string {

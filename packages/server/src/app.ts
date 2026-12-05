@@ -442,7 +442,7 @@ export async function startServer(options: StartServerOptions): Promise<ServerHa
 function normalizeDocId(raw: string): string {
   return safeDecode(raw)
     .replace(/^\/+/, '')
-    .replace(/\.(md|markdown)$/i, '')
+    .replace(/\.(md|markdown|html?)$/i, '')
 }
 
 function isDirectory(candidate: string): boolean {

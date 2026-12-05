@@ -18,6 +18,10 @@ export interface VaultWatcher {
   close: () => Promise<void>
 }
 
+export function isWatchableDocument(file: string): boolean {
+  return /\.(md|markdown|html?)$/i.test(file)
+}
+
 export function startWatcher(
   vault: Vault,
   onChange: (result: RefreshResult) => void,
@@ -37,8 +41,6 @@ export function startWatcher(
     }, 140)
   }
 
-  const isMarkdown = (file: string): boolean => /\.(md|markdown)$/i.test(file)
-
   watcher = watch(vault.root, {
     ignoreInitial: true,
     // Polling is a safety net for bind mounts and network filesystems that do
@@ -54,13 +56,13 @@ export function startWatcher(
   })
 
   watcher.on('add', (file) => {
-    if (isMarkdown(file)) schedule()
+    if (isWatchableDocument(file)) schedule()
   })
   watcher.on('change', (file) => {
-    if (isMarkdown(file)) schedule()
+    if (isWatchableDocument(file)) schedule()
   })
   watcher.on('unlink', (file) => {
-    if (isMarkdown(file)) schedule()
+    if (isWatchableDocument(file)) schedule()
   })
   watcher.on('error', (error) => {
     console.error('[docstudio] watcher error:', error)

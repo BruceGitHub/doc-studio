@@ -76,7 +76,7 @@ export interface ParseOptions {
 }
 
 export function stripExtension(relPath: string): string {
-  return relPath.replace(/\.(md|markdown)$/i, '')
+  return relPath.replace(/\.(md|markdown|html?)$/i, '')
 }
 
 /** Strips every extension Doc Studio understands, for display names. */

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { dirHref, pathCrumbs } from '../src/lib/paths'
+import { dirHref, pathCrumbs, resolveDocHref } from '../src/lib/paths'
+
+describe('resolveDocHref', () => {
+  it('uses an extensionless route for HTML documents', () => {
+    expect(resolveDocHref('alpha/reports/status.html', './archive.htm#summary')).toEqual({
+      id: 'alpha/reports/archive',
+      anchor: 'summary',
+    })
+  })
+})
 
 describe('pathCrumbs', () => {
   it('splits a file path into directory crumbs and a leaf', () => {
