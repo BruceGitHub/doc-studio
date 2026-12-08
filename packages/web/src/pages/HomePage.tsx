@@ -216,8 +216,7 @@ export function HomePage() {
                 {`- \`parent\`: [Overview](../README.md)\n- \`follow-up\`: [Review](./review-r1.md)\n- \`ticket\`: CHK-120`}
               </pre>
               <p className="mt-2.5 text-[11px] text-faint">
-                Inline links are indexed as <span className="font-mono">untyped</span>. Backlinks
-                are computed, never written.
+                Inline links stay connected to their documents. Backlinks are computed, never written.
               </p>
             </div>
           </section>

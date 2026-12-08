@@ -31,9 +31,11 @@ function EdgeRow({ edge }: { edge: EdgeDTO }) {
   return (
     <div className="group rounded-md px-3 py-2 transition-colors hover:bg-raised">
       <div className="flex items-center gap-2">
-        <span className="shrink-0 rounded bg-raised px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-faint group-hover:bg-hover">
-          {edge.kind}
-        </span>
+        {edge.kind !== 'untyped' && (
+          <span className="shrink-0 rounded bg-raised px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-faint group-hover:bg-hover">
+            {edge.kind}
+          </span>
+        )}
         {href ? (
           <Link
             to={href}

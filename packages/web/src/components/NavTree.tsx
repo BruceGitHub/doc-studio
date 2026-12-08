@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { DirNodeDTO } from '@docstudio/core'
 import { useApi } from '../lib/useApi'
@@ -43,55 +43,51 @@ export function ancestorPaths(docId: string): string[] {
   return paths
 }
 
+/** Manual folders persist; the active document path is revealed only while active. */
+export function visibleExpandedPaths(
+  manuallyExpanded: Iterable<string>,
+  docId: string | null,
+): Set<string> {
+  const paths = new Set(['', ...manuallyExpanded])
+  if (docId) {
+    for (const path of ancestorPaths(docId)) paths.add(path)
+  }
+  return paths
+}
+
 export function NavTree() {
   const tree = useApi<DirNodeDTO>('/tree')
   const { pathname } = useLocation()
   const docId = activeDocId(pathname)
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['']))
+  const [manuallyExpanded, setManuallyExpanded] = useState<Set<string>>(() => new Set())
   const { pinned, togglePin } = usePins()
   const initialized = useRef(false)
+  const expanded = useMemo(
+    () => visibleExpandedPaths(manuallyExpanded, docId),
+    [docId, manuallyExpanded],
+  )
 
-  // Restore the last expansion, or open the first directory level on a first
-  // visit so the tree is useful immediately.
+  // Only choices made explicitly by the reader are restored. The active path
+  // is added separately, so visiting a document does not make its folders
+  // permanently expanded.
   useEffect(() => {
     if (!tree.data || initialized.current) return
     initialized.current = true
     const stored = readExpanded()
-    setExpanded((current) => {
-      const next = new Set(current)
-      next.add('')
-      if (stored !== null) {
-        for (const path of stored) next.add(path)
-      } else {
-        for (const child of tree.data?.children ?? []) next.add(child.path)
-      }
-      return next
-    })
+    if (stored !== null) setManuallyExpanded(new Set(stored))
   }, [tree.data])
-
-  // Always reveal the directories that contain the open document.
-  useEffect(() => {
-    if (!docId) return
-    setExpanded((current) => {
-      const next = new Set(current)
-      next.add('')
-      for (const path of ancestorPaths(docId)) next.add(path)
-      if (next.size === current.size) return current
-      return next
-    })
-  }, [docId])
 
   useEffect(() => {
     if (!initialized.current || !tree.data) return
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...expanded].filter(Boolean)))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...manuallyExpanded].filter(Boolean)))
     } catch {
       // Storage is optional.
     }
-  }, [expanded, tree.data])
+  }, [manuallyExpanded, tree.data])
 
   const toggle = (path: string): void => {
-    setExpanded((current) => {
+    setManuallyExpanded((current) => {
       const next = new Set(current)
       if (next.has(path)) next.delete(path)
       else next.add(path)
@@ -147,6 +143,7 @@ function DirectoryNode({
 }) {
   const open = expanded.has(node.path)
   const hasChildren = node.children.length > 0 || node.docs.length > 0
+  const collapsible = !isRoot && hasChildren
   const indent = depth * 12 + 4
   const docs = sortDocsWithPins(node.docs, pinned)
 
@@ -154,14 +151,14 @@ function DirectoryNode({
     <div>
       <button
         type="button"
-        onClick={() => onToggle(node.path)}
-        aria-expanded={open}
-        aria-label={`${open ? 'Collapse' : 'Expand'} ${node.label}`}
+        onClick={collapsible ? () => onToggle(node.path) : undefined}
+        aria-expanded={collapsible ? open : undefined}
+        aria-label={collapsible ? `${open ? 'Collapse' : 'Expand'} ${node.label}` : undefined}
         className="group flex w-full items-center gap-1 rounded-md py-1.5 pr-2 text-left transition-colors hover:bg-raised"
         style={{ paddingLeft: `${indent}px` }}
       >
         <span className="flex h-4 w-3.5 shrink-0 items-center justify-center text-faint">
-          {hasChildren && (
+          {collapsible && (
             <svg
               width="9"
               height="9"
