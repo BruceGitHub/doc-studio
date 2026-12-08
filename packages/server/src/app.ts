@@ -304,10 +304,11 @@ export async function createServer(options: CreateServerOptions): Promise<Server
   app.post('/api/seen', async (request, reply) => {
     const body = request.body as { id?: string } | undefined
     const id = body?.id
-    if (!id || !vault.getDoc(id)) {
+    const doc = id ? vault.getDoc(id) : null
+    if (!id || !doc) {
       return reply.code(400).send({ error: 'Unknown document' })
     }
-    state.seen[id] = new Date().toISOString()
+    state.seen[id] = { mtimeMs: doc.mtimeMs, size: doc.size }
     saveState(vault.root, state)
     broadcast({ added: [], updated: [], removed: [], seen: id })
     return { ok: true }
@@ -316,9 +317,8 @@ export async function createServer(options: CreateServerOptions): Promise<Server
   // Global counterpart of /api/seen: mark the whole current index as read so
   // the unread counters start from zero. Documents added later stay unread.
   app.post('/api/seen-all', async () => {
-    const at = new Date().toISOString()
     const docs = vault.allDocs()
-    for (const doc of docs) state.seen[doc.id] = at
+    for (const doc of docs) state.seen[doc.id] = { mtimeMs: doc.mtimeMs, size: doc.size }
     saveState(vault.root, state)
     broadcast({
       added: [],

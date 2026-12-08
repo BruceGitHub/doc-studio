@@ -198,6 +198,16 @@ describe('HTTP API', () => {
     const attention = await handle.app.inject({ method: 'GET', url: '/api/attention' })
     const body = attention.json<{ unread: Array<{ id: string }> }>()
     expect(body.unread.some((entry) => entry.id === 'alpha/specs/checkout')).toBe(true)
+
+    // A future timestamp must not keep the document unread after it is opened.
+    // This occurs with Git checkouts and clock-skewed sync/network filesystems.
+    await handle.app.inject({
+      method: 'POST',
+      url: '/api/seen',
+      payload: { id: 'alpha/specs/checkout' },
+    })
+    const seenAgain = await handle.app.inject({ method: 'GET', url: '/api/meta' })
+    expect(seenAgain.json<{ counts: { unread: number } }>().counts.unread).toBe(2)
   })
 
   it('returns graph data around a focus document', async () => {

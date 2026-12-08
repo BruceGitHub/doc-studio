@@ -3,7 +3,16 @@ import path from 'node:path'
 
 export interface StudioState {
   lastVisitAt: string | null
-  seen: Record<string, string>
+  seen: Record<string, SeenRevision | string>
+}
+
+/**
+ * The exact on-disk revision that was last opened. String values are the
+ * timestamp-based format written by older versions and remain readable.
+ */
+export interface SeenRevision {
+  mtimeMs: number
+  size: number
 }
 
 export function stateFilePath(root: string): string {

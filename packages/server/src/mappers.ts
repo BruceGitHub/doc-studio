@@ -2,11 +2,21 @@ import type { DocRecord, DocSummaryDTO, Edge, EdgeDTO, Issue, IssueDTO, Vault } 
 import type { StudioState } from './state.js'
 
 /**
- * A document is unread when it has never been opened, or when the file on disk
- * changed after the moment it was last marked as seen.
+ * A document is unread when it has never been opened, or when its on-disk
+ * revision differs from the revision that was opened. Comparing revisions
+ * instead of wall-clock times avoids false unread states for future-dated
+ * files from Git, sync services, or network filesystems.
  */
 export function isUnread(doc: DocRecord, state: StudioState): boolean {
-  const seenAt = Date.parse(state.seen[doc.id] ?? '')
+  const seen = state.seen[doc.id]
+  if (!seen) return true
+  if (typeof seen === 'object') {
+    return seen.mtimeMs !== doc.mtimeMs || seen.size !== doc.size
+  }
+
+  // State written before revision tracking used a timestamp. Keep its existing
+  // meaning until the document is opened again, at which point it is upgraded.
+  const seenAt = Date.parse(seen)
   return Number.isNaN(seenAt) || doc.mtimeMs > seenAt
 }
 
